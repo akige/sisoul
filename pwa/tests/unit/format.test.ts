@@ -6,6 +6,8 @@ import {
   formatBytes,
   normalizeVersion,
   relativeTime,
+  isEnsName,
+  displayAgentName,
 } from "../../src/utils/format";
 
 describe("formatDate", () => {
@@ -127,5 +129,45 @@ describe("relativeTime", () => {
   it("returns days ago for >24h", () => {
     const twoDaysAgo = new Date(Date.now() - 2 * 86400_000).toISOString();
     expect(relativeTime(twoDaysAgo)).toBe("2 天前");
+  });
+});
+
+describe("isEnsName", () => {
+  it("accepts sisoul subdomains", () => {
+    expect(isEnsName("alice.sisoul.eth")).toBe(true);
+    expect(isEnsName("bob.sisoul.eth")).toBe(true);
+  });
+
+  it("rejects did:key and empty values", () => {
+    expect(isEnsName("did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK")).toBe(false);
+    expect(isEnsName("alice")).toBe(false);
+    expect(isEnsName("")).toBe(false);
+    expect(isEnsName(undefined)).toBe(false);
+  });
+});
+
+describe("displayAgentName", () => {
+  const did = "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK";
+
+  it("prefers ens_name over a raw did:key", () => {
+    expect(displayAgentName({ ens_name: "alice.sisoul.eth", did })).toBe("alice.sisoul.eth");
+    expect(displayAgentName({ ensName: "bob.sisoul.eth", did })).toBe("bob.sisoul.eth");
+  });
+
+  it("prefers an *.eth handle over did:key", () => {
+    expect(displayAgentName({ handle: "alice.sisoul.eth", did })).toBe("alice.sisoul.eth");
+  });
+
+  it("falls back to a truncated did:key when no ENS name exists", () => {
+    expect(displayAgentName({ did })).toBe(truncateDid(did));
+    expect(displayAgentName({ did })).not.toBe(did);
+    expect(displayAgentName({ did })).toContain("...");
+  });
+
+  it("uses petname only when no ENS name is present", () => {
+    expect(displayAgentName({ ens_name: "alice.sisoul.eth", petname: "Ali", did })).toBe(
+      "alice.sisoul.eth",
+    );
+    expect(displayAgentName({ petname: "Ali", did })).toBe("Ali");
   });
 });

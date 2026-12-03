@@ -128,9 +128,13 @@ class PetnameStore:
         self._ensure_loaded()
         return isinstance(did, str) and did in self._data
 
-    def display_name(self, did: str) -> str:
-        """petname 优先, 没设则返回 did 缩写."""
-        name = self.get(did)
-        if name:
-            return name
-        return format_did_short(did)
+    def display_name(self, did: str, *, ens_name: Optional[str] = None, handle: Optional[str] = None) -> str:
+        """ENS 名优先, 其次 petname, 再 handle, 最后 did:key 缩写."""
+        from sisoul.identity.ens_identity import preferred_display_name
+
+        return preferred_display_name(
+            ens_name=ens_name,
+            petname=self.get(did),
+            did=did,
+            handle=handle,
+        )

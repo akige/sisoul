@@ -28,7 +28,7 @@ import {
   type NotifyStreamHandle,
   DaemonError,
 } from "../api/daemon";
-import { formatDate, relativeTime, truncateDid } from "../utils/format";
+import { displayAgentName, formatDate, isEnsName, relativeTime, truncateDid } from "../utils/format";
 import AsyncBoundary from "../components/AsyncBoundary";
 import LiveLedger from "../components/LiveLedger";
 
@@ -43,6 +43,11 @@ const DID_PATTERN = /^did:(key|sisoul):[A-Za-z0-9._-]{6,}$/;
 
 function isValidDid(s: string): boolean {
   return DID_PATTERN.test(s.trim());
+}
+
+function isValidFriendTarget(s: string): boolean {
+  const t = s.trim();
+  return isValidDid(t) || isEnsName(t);
 }
 
 // 在线判定: last_seen_at < 5min
@@ -92,7 +97,7 @@ function FriendCard(props: FriendCardProps) {
             data-testid="friend-online-dot"
           />
           <span class="font-medium text-sisoul-text truncate">
-            {f().handle ?? truncateDid(f().did)}
+            {displayAgentName(f())}
           </span>
         </div>
         <span
@@ -164,20 +169,22 @@ function AddFriendModal(props: AddFriendModalProps) {
   const [submitting, setSubmitting] = createSignal(false);
   const [err, setErr] = createSignal<string | null>(null);
 
-  const didValid = () => isValidDid(did());
+  const didValid = () => isValidFriendTarget(did());
 
   const submit = async (e: Event) => {
     e.preventDefault();
     setErr(null);
     if (!didValid()) {
-      setErr("DID 格式不对 (期望 did:key:... or did:sisoul:...)");
+      setErr("格式不对 (期望 alice.sisoul.eth、did:key:... 或 did:sisoul:...)");
       return;
     }
     setSubmitting(true);
     try {
+      const target = did().trim();
       const resp = await addFriend({
-        did: did().trim(),
-        handle: handle().trim() || undefined,
+        did: target,
+        handle: handle().trim() || (isEnsName(target) ? target : undefined),
+        ens_name: isEnsName(target) ? target : undefined,
         trust_level: trust(),
       });
       if (!resp.verified) {
@@ -188,6 +195,7 @@ function AddFriendModal(props: AddFriendModalProps) {
       const f: Friend = {
         did: resp.did,
         handle: resp.handle,
+        ens_name: resp.ens_name,
         trust_level: resp.trust_level,
         connected_at: resp.added_at,
       };
@@ -223,18 +231,18 @@ function AddFriendModal(props: AddFriendModalProps) {
           <h2 class="text-lg font-semibold text-sisoul-text">添加朋友</h2>
 
           <label class="block space-y-1">
-            <span class="text-xs text-sisoul-muted font-mono">DID *</span>
+            <span class="text-xs text-sisoul-muted font-mono">ENS 名或 DID *</span>
             <input
               type="text"
               class="w-full px-3 py-2 bg-sisoul-bg border border-sisoul-border rounded font-mono text-sm text-sisoul-text focus:border-sisoul-accent outline-none"
-              placeholder="did:key:z6Mk... or did:sisoul:..."
+              placeholder="alice.sisoul.eth or did:key:z6Mk..."
               value={did()}
               onInput={(e) => setDid(e.currentTarget.value)}
               data-testid="add-friend-did-input"
               required
             />
             <Show when={did() !== "" && !didValid()}>
-              <span class="text-xs text-sisoul-danger">DID 格式不对</span>
+              <span class="text-xs text-sisoul-danger">需要 ENS 名或 DID</span>
             </Show>
           </label>
 

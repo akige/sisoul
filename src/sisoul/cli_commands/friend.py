@@ -189,12 +189,18 @@ def cmd_list(
         typer.echo("(本地无 friend)")
         return
 
-    # P2-CD: load petname store (无文件就空)
+    # P2-CD: load petname store (无文件就空). ENS name wins over did:key.
     from sisoul.friend.petname import PetnameStore
+    from sisoul.identity.ens_identity import ens_name_for_did, preferred_display_name
+
     pn_store = PetnameStore().load()
+    didkey_entries = _load_did_key_friends(vault_dir)
 
     def _name(did: str) -> str:
-        return pn_store.display_name(did)
+        ens = ens_name_for_did(did, records=didkey_entries)
+        return preferred_display_name(
+            ens_name=ens, petname=pn_store.get(did), did=did
+        )
 
     if show_score:
         typer.echo(
@@ -292,9 +298,22 @@ def cmd_info(
         return
 
     from sisoul.friend.petname import PetnameStore
-    _petname = PetnameStore().load().get(friend.did) or "-"
+    from sisoul.identity.ens_identity import ens_name_for_did, preferred_display_name
 
-    typer.echo(f"friend: {friend.did}")
+    _petname = PetnameStore().load().get(friend.did) or "-"
+    _ens = ens_name_for_did(friend.did, records=_load_did_key_friends(vault_dir))
+    if not _ens:
+        handle = getattr(friend, "handle", None) or ""
+        if handle.endswith(".eth"):
+            _ens = handle
+    _display = preferred_display_name(
+        ens_name=_ens, petname=None if _petname == "-" else _petname, did=friend.did,
+        handle=getattr(friend, "handle", None),
+    )
+
+    typer.echo(f"friend: {_display}")
+    typer.echo(f"  did:                     {friend.did}")
+    typer.echo(f"  ens:                     {_ens or '-'}")
     typer.echo(f"  petname:                 {_petname}")
     typer.echo(f"  handle:                  {friend.handle}")
     typer.echo(f"  status:                  {friend.status}")
@@ -350,8 +369,9 @@ def cmd_add(
     friend_did: str = typer.Argument(
         ...,
         help=(
-            "朋友 did:key:z... 或 @username (EAS Optimism username resolve). "
-            "对 did:sisoul:* 用 'sisoul friend request'."
+            "朋友 did:key:z...、ENS 名 (alice.sisoul.eth) 或 @username "
+            "(EAS Optimism username resolve). 对 did:sisoul:* 用 "
+            "'sisoul friend request'."
         ),
     ),
     nickname: str = typer.Option(
@@ -373,9 +393,12 @@ def cmd_add(
 
     v1.0-stable: 支持 `@username` 形式 — 自动走 EAS Optimism resolve 拿 did:key,
     再 cache + libsodium box 配键 (Signal-style flow).
+
+    ETHGlobal Day-2: 也接受 ENS 名 (alice.sisoul.eth / bob.sisoul.eth).
     """
     # @username 模式: 先 EAS resolve → 真 did:key
     resolved_via_eas = None
+    resolved_via_ens = None
     if friend_did.startswith("@"):
         name = friend_did[1:]
         try:
@@ -398,6 +421,38 @@ def cmd_add(
         resolved_via_eas = {"username": name, "network": network}
         if not nickname:
             nickname = f"@{name}"
+
+    # ENS 名: alice.sisoul.eth (or bare handle) → {did, endpoint}
+    if resolved_via_eas is None and not friend_did.startswith("did:"):
+        from sisoul.identity.ens_identity import (
+            EnsRegistryError,
+            RegistryNotDeployedError,
+            is_explicit_ens_name,
+            looks_like_ens_name,
+            resolve_ens_identity,
+        )
+
+        if is_explicit_ens_name(friend_did) or looks_like_ens_name(friend_did):
+            try:
+                ident = resolve_ens_identity(friend_did)
+            except (RegistryNotDeployedError, EnsRegistryError) as e:
+                typer.echo(f"ERROR: {e}", err=True)
+                raise typer.Exit(code=2)
+            if ident is None:
+                typer.echo(
+                    f"NO MATCH: {friend_did} has no SisoulEnsRegistry record.",
+                    err=True,
+                )
+                raise typer.Exit(code=1)
+            friend_did = ident.did
+            resolved_via_ens = {
+                "name": ident.name,
+                "node": ident.node,
+                "endpoint": ident.endpoint,
+                "source": ident.source,
+            }
+            if not nickname:
+                nickname = ident.name
 
     try:
         dk = decode_did_key(friend_did)
@@ -424,6 +479,11 @@ def cmd_add(
     }
     if resolved_via_eas is not None:
         record["resolved_via_eas"] = resolved_via_eas
+    if resolved_via_ens is not None:
+        record["ens_name"] = resolved_via_ens["name"]
+        record["endpoint"] = resolved_via_ens.get("endpoint") or ""
+        record["resolved_via_ens"] = resolved_via_ens
+        record["method"] = "ens"
 
     if existing_idx is not None:
         entries[existing_idx] = {**entries[existing_idx], **record}
@@ -442,7 +502,15 @@ def cmd_add(
             )
         )
         return
-    typer.echo(f"OK did:key friend {msg}: {dk.did}")
+    display = (resolved_via_ens or {}).get("name") or dk.did
+    typer.echo(f"OK did:key friend {msg}: {display}")
+    if resolved_via_ens is not None:
+        typer.echo(f"  ens:      {resolved_via_ens['name']}")
+        typer.echo(f"  did:      {dk.did}")
+        if resolved_via_ens.get("endpoint"):
+            typer.echo(f"  endpoint: {resolved_via_ens['endpoint']}")
+    else:
+        typer.echo(f"  did:      {dk.did}")
     typer.echo(f"  pubkey (hex): {dk.pubkey.hex()[:32]}... ({dk.key_type})")
     if nickname:
         typer.echo(f"  nickname: {nickname}")
@@ -475,12 +543,21 @@ def cmd_list_didkey(
         typer.echo(f"(no did:key friends yet @ {fp})")
         typer.echo("  add one: sisoul friend add @<username>  (or did:key:z...)")
         return
+    from sisoul.identity.ens_identity import preferred_display_name
+
     typer.echo(f"did:key friends ({len(entries)}):")
     for e in entries:
-        nick = e.get("nickname", "") or "-"
+        nick = preferred_display_name(
+            ens_name=e.get("ens_name"),
+            petname=e.get("nickname") or None,
+            did=e.get("did"),
+            handle=e.get("handle"),
+        )
         eas = e.get("resolved_via_eas") or {}
         suffix = f"  [EAS @{eas.get('username')} on {eas.get('network')}]" if eas else ""
-        typer.echo(f"  {nick:<20}  {e['did']}{suffix}")
+        if e.get("ens_name"):
+            suffix = f"  [ENS {e['ens_name']}]" + suffix
+        typer.echo(f"  {nick:<28}  {e['did']}{suffix}")
         typer.echo(f"    pubkey: {e['pubkey_hex'][:32]}... ({e.get('key_type','?')}) · added {e.get('added_at','-')}")
 
 
@@ -654,3 +731,9 @@ friend_app.command("qr-scan")(_cmd_qr_scan)
 
 
 __all__ = ["friend_app"]
+
+
+# ETHGlobal Day-2: `sisoul friend discover` shares the top-level discover command.
+from sisoul.cli_commands.discover import cmd_discover as _cmd_friend_discover
+
+friend_app.command("discover")(_cmd_friend_discover)

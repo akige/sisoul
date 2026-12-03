@@ -243,6 +243,33 @@ def create_app() -> FastAPI:
                 status_code=400, content={"detail": "did required"}
             )
         handle = body.get("handle") or ""
+        ens_name = (body.get("ens_name") or "").strip()
+        # PWA / API may pass an ENS name in `did` (alice.sisoul.eth).
+        if not target_did.startswith("did:"):
+            from sisoul.identity.ens_identity import (
+                EnsRegistryError,
+                RegistryNotDeployedError,
+                looks_like_ens_name,
+                resolve_ens_identity,
+            )
+
+            if looks_like_ens_name(target_did):
+                try:
+                    ident = resolve_ens_identity(target_did)
+                except (RegistryNotDeployedError, EnsRegistryError) as _ens_err:
+                    return JSONResponse(
+                        status_code=400,
+                        content={"detail": str(_ens_err)},
+                    )
+                if ident is None:
+                    return JSONResponse(
+                        status_code=404,
+                        content={"detail": f"NO MATCH: {target_did} has no SisoulEnsRegistry record."},
+                    )
+                ens_name = ident.name
+                if not handle:
+                    handle = ident.name
+                target_did = ident.did
         trust_level = int(body.get("trust_level") or 1)
         message = body.get("message") or (
             f"add via PWA: handle={handle} trust=L{trust_level}"
@@ -272,13 +299,15 @@ def create_app() -> FastAPI:
                 status_code=400, content={"detail": str(_e)}
             )
         if not handle:
-            if target_did.startswith("did:sisoul:"):
+            if ens_name:
+                handle = ens_name
+            elif target_did.startswith("did:sisoul:"):
                 handle = target_did[len("did:sisoul:"):]
             elif target_did.startswith("did:key:"):
                 handle = target_did[8:16]
             else:
                 handle = target_did[:8]
-        return {
+        out = {
             "did": target_did,
             "handle": handle,
             "trust_level": trust_level,
@@ -286,6 +315,9 @@ def create_app() -> FastAPI:
             "verified": True,
             "request_id": req.request_id,
         }
+        if ens_name:
+            out["ens_name"] = ens_name
+        return out
 
     @app.get("/sisoul/friend/list", include_in_schema=False)
     async def _alias_friend_list(
@@ -330,6 +362,9 @@ def create_app() -> FastAPI:
                 d["did"] = _did
                 d.setdefault("trust_level", 2)
                 d.setdefault("connected_at", d.get("created_at") or "")
+                _h = str(d.get("handle") or d.get("ens_name") or "")
+                if _h.endswith(".eth") and not d.get("ens_name"):
+                    d["ens_name"] = _h
                 out.append(d)
         except Exception as _re:  # noqa: BLE001
             import sys as _sys
@@ -358,9 +393,15 @@ def create_app() -> FastAPI:
                         if not did or did in seen:
                             continue
                         added_at = e.get("added_at") or e.get("created_at") or ""
-                        out.append({
+                        _ens = (e.get("ens_name") or e.get("name") or "")
+                        _handle = e.get("handle") or ""
+                        if not _ens and _handle.endswith(".eth"):
+                            _ens = _handle
+                        if not _handle:
+                            _handle = _ens or e.get("nickname") or ""
+                        item = {
                             "did": did,
-                            "handle": e.get("handle") or e.get("nickname") or "",
+                            "handle": _handle,
                             "status": e.get("status") or "active",
                             "strong_tie_score": float(e.get("strong_tie_score") or 0.5),
                             "trust_level": int(e.get("trust_level") or 2),
@@ -370,7 +411,12 @@ def create_app() -> FastAPI:
                             "last_interaction": e.get("last_interaction"),
                             "interaction_count": int(e.get("interaction_count") or 0),
                             "notes": e.get("notes") or "did:key 朋友",
-                        })
+                        }
+                        if _ens:
+                            item["ens_name"] = _ens
+                            if not item["handle"]:
+                                item["handle"] = _ens
+                        out.append(item)
         except Exception as _e:  # noqa: BLE001
             import sys as _sys
             print(f"[friend/list alias] didkey merge failed: {_e}",

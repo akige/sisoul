@@ -66,3 +66,41 @@ export function relativeTime(iso: string): string {
     return iso;
   }
 }
+
+/**
+ * True for a dotted ENS name such as alice.sisoul.eth (not a raw did:key).
+ */
+export function isEnsName(value?: string | null): boolean {
+  if (!value) return false;
+  const n = value.trim().toLowerCase();
+  if (!n || n.startsWith("did:") || n.startsWith("@")) return false;
+  return n.endsWith(".eth") && n.includes(".");
+}
+
+export interface DisplayAgentNameInput {
+  ensName?: string | null;
+  ens_name?: string | null;
+  handle?: string | null;
+  petname?: string | null;
+  did?: string | null;
+}
+
+/**
+ * Prefer an ENS name over a raw did:key when one exists.
+ * Order: ens_name / ensName → handle if it is *.eth → petname → other handle → truncated did.
+ */
+export function displayAgentName(input: DisplayAgentNameInput | string | null | undefined): string {
+  if (input == null) return "";
+  if (typeof input === "string") {
+    return isEnsName(input) ? input.trim() : truncateDid(input);
+  }
+  const ens = (input.ensName || input.ens_name || "").trim();
+  if (ens) return ens;
+  const handle = (input.handle || "").trim();
+  if (isEnsName(handle)) return handle;
+  const petname = (input.petname || "").trim();
+  if (petname) return petname;
+  if (handle) return handle;
+  if (input.did) return truncateDid(input.did);
+  return "";
+}

@@ -2,7 +2,7 @@
 // daemon endpoints: GET /sisoul/identity, /v1/push/*
 import { createResource, Show, createSignal, For } from "solid-js";
 import { getIdentity } from "../api/daemon";
-import { truncateDid } from "../utils/format";
+import { displayAgentName, isEnsName, truncateDid } from "../utils/format";
 import AsyncBoundary from "../components/AsyncBoundary";
 import { isNativeApp, getPlatform, registerNativePush } from "../lib/capacitor";
 import {
@@ -35,8 +35,19 @@ function IdentitySection() {
     >
       {(id) => (
         <dl>
+          <Show when={id().ens_name || isEnsName(id().handle)}>
+            <SettingsRow label="ENS" value={id().ens_name || id().handle!} />
+          </Show>
+          <SettingsRow
+            label="Name"
+            value={displayAgentName({
+              ens_name: id().ens_name,
+              handle: id().handle,
+              did: id().did,
+            })}
+          />
           <SettingsRow label="DID" value={truncateDid(id().did)} mono />
-          <Show when={id().handle}>
+          <Show when={id().handle && !isEnsName(id().handle)}>
             <SettingsRow label="Handle" value={id().handle!} />
           </Show>
           <Show when={id().provider}>

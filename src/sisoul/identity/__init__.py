@@ -74,4 +74,25 @@ __all__ = [
     "generate_did_key",
     "generate_did_key_from_master",
     "verify_did_key",
+    "EnsIdentity",
+    "discover_ens",
+    "ens_name_for_did",
+    "ens_node",
+    "is_explicit_ens_name",
+    "looks_like_ens_name",
+    "preferred_display_name",
+    "resolve_ens_identity",
 ]
+
+# ETHGlobal Day-2: ENS name → {did, endpoint} (EIP-137 keccak namehash).
+from sisoul.identity.ens_identity import (
+    EnsIdentity,
+    discover_ens,
+    ens_name_for_did,
+    ens_node,
+    is_explicit_ens_name,
+    looks_like_ens_name,
+    preferred_display_name,
+    resolve_ens_identity,
+)
+

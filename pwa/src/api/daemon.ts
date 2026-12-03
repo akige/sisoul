@@ -115,6 +115,7 @@ export function listChatHistory(): Promise<{ sessions: ChatSession[] }> {
 export interface IdentityInfo {
   did: string;
   handle?: string;
+  ens_name?: string;
   mnemonic_hint?: string;
   provider?: string;
 }
@@ -131,6 +132,7 @@ export function getIdentity(): Promise<IdentityInfo> {
     return {
       did: def.did ?? identityResp?.master_key_fingerprint ?? "did:key:unknown",
       handle: def.handle ?? identityResp?.handle ?? undefined,
+      ens_name: def.ens_name ?? identityResp?.ens_name ?? undefined,
       mnemonic_hint: identityResp?.seed_path
         ? `seed @ ${identityResp.seed_path} (${identityResp.seed_word_count || 12} 词)`
         : undefined,
@@ -168,6 +170,7 @@ export function getAttestHistory(): Promise<{ history: AttestEntry[] }> {
 export interface Friend {
   did: string;
   handle?: string;
+  ens_name?: string;
   trust_level: number;
   connected_at: string;
   // P1-1 push heartbeat → last_seen_at (Unix epoch ms); 不在线 = null
@@ -198,12 +201,14 @@ export function listFriends(): Promise<{ friends: Friend[] }> {
 export interface AddFriendRequest {
   did: string;
   handle?: string;
+  ens_name?: string;
   trust_level?: number;
 }
 
 export interface AddFriendResponse {
   did: string;
   handle?: string;
+  ens_name?: string;
   trust_level: number;
   added_at: string;
   verified: boolean;

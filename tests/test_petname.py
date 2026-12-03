@@ -157,3 +157,18 @@ class TestPetnameCLI:
             ["petname", "set", "garbage", "Alice", "--store", str(store)],
         )
         assert r.exit_code == 1
+
+
+def test_display_name_prefers_ens_over_did_and_petname(tmp_path: Path) -> None:
+    from sisoul.friend.petname import PetnameStore
+
+    did = "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    st = PetnameStore(tmp_path / "petnames.json").load()
+    st.set(did, "Ali")
+    assert st.display_name(did, ens_name="alice.sisoul.eth") == "alice.sisoul.eth"
+    assert st.display_name(did) == "Ali"
+    empty = PetnameStore(tmp_path / "other.json").load()
+    assert empty.display_name(did, ens_name="bob.sisoul.eth") == "bob.sisoul.eth"
+    short = empty.display_name(did)
+    assert short != did
+    assert "…" in short
