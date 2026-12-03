@@ -143,6 +143,12 @@ from sisoul.cli_commands.username import username_app  # noqa: E402
 from sisoul.cli_commands.discover import discover_app  # noqa: E402
 
 app.add_typer(username_app, name="username")
+
+# ── ens (ETHGlobal Day-1, Ethereum Sepolia agent registry) ────────────────
+from sisoul.cli_commands.ens import ens_app  # noqa: E402
+
+app.add_typer(ens_app, name="ens")
+
 # expose `sisoul discover` as a top-level alias of `sisoul friend discover`
 from sisoul.cli_commands.discover import cmd_discover as _cmd_discover  # noqa: E402
 

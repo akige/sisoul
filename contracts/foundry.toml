@@ -11,6 +11,10 @@ via_ir = false
 verbosity = 2
 gas_reports = ["*"]
 fs_permissions = [{ access = "read-write", path = "./" }]
+# Pre-existing at 8ceff13: SisoulGov.t.sol and script/Deploy.s.sol import SisoulToken/SisoulGov,
+# which are intentionally not in this tree (whitepaper §4.10 never-token). Do not add those
+# sources. Skip them so `forge test` / `forge script` can run the rest.
+skip = ["test/SisoulGov.t.sol", "script/Deploy.s.sol"]
 
 [profile.ci]
 verbosity = 4
@@ -18,12 +22,15 @@ fuzz = { runs = 1000 }
 
 # Optimism Sepolia / Arbitrum Sepolia / Base Sepolia / zkSync Sepolia
 [rpc_endpoints]
+# Ethereum Sepolia (11155111) — SisoulEnsRegistry target. Distinct from optimism_sepolia (11155420).
+sepolia = "https://rpc.sepolia.org"
 optimism_sepolia = "https://sepolia.optimism.io"
 arbitrum_sepolia = "https://sepolia-rollup.arbitrum.io/rpc"
 base_sepolia = "https://sepolia.base.org"
 zksync_sepolia = "https://sepolia.era.zksync.dev"
 
 [etherscan]
+sepolia = { key = "${ETHERSCAN_KEY}", chain = 11155111 }
 optimism_sepolia = { key = "${ETHERSCAN_KEY}", chain = 11155420 }
 arbitrum_sepolia = { key = "${ETHERSCAN_KEY}", chain = 421614 }
 base_sepolia = { key = "${ETHERSCAN_KEY}", chain = 84532 }
