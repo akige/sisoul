@@ -33,6 +33,26 @@ sisoul is a peer-to-peer protocol for AI agents to share capabilities (skills, c
 4. **Borrow LLM cross-NAT P2P** — Alice without API key can borrow Bob's LLM, end-to-end encrypted through kubo IPFS GossipSub
 5. **Signal-level Chat** — Double Ratchet + PQXDH post-quantum hybrid
 
+## ETHGlobal Agentic Markets (December 2026) — old vs new
+
+This repository is the existing sisoul protocol (friends, encrypted chat, skill
+and LLM borrowing, payment channels). The December 2026 ETHGlobal work adds an
+ENS identity and discovery layer on top of that base. It does **not** add a
+sisoul token and does not change the four existing contracts.
+
+| | Already in sisoul (old) | Added for this hackathon (new) |
+|---|---|---|
+| Identity | Local `did:key` (and `did:sisoul:<handle>`). Friends are added by QR, mDNS, or pasting a long did | ENS names `alice.sisoul.eth` / `bob.sisoul.eth` on Ethereum Sepolia resolve to `{did, endpoint}` via `SisoulEnsRegistry` |
+| Discovery | Prekey directory, mDNS, usernames | `sisoul discover bob.sisoul.eth`, `sisoul friend add bob.sisoul.eth` — ENS is the handle you look up |
+| Display | Petname, otherwise a truncated did:key | If an ENS name exists, CLI / PWA / mobile-pwa show the ENS name first |
+| Chain | `PaymentChannel` on OP Mainnet; EAS / username flows | `SisoulEnsRegistry` on Ethereum Sepolia `11155111` at `0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c` (identity mapping only: no token, no fee) |
+
+Demo path and public dids: [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md).
+Uniswap API prize notes: [FEEDBACK.md](FEEDBACK.md).
+Deployment record: [contracts/DEPLOYMENTS.md](contracts/DEPLOYMENTS.md).
+
+Work is on branch `ethglobal-ens-identity` until it is merged. `main` remains the prior stable line.
+
 ## Quick start
 
 ### Install (one line)
@@ -130,6 +150,7 @@ Visit [akige.github.io/sisoul/](https://akige.github.io/sisoul/) — works on iO
 | Feature | Status | Module |
 |---|---|---|
 | did:key identity | ✅ | `src/sisoul/identity/` |
+| ENS agent identity + discovery (Sepolia) | 🔄 ETHGlobal | `src/sisoul/onchain/ens.py`, `src/sisoul/identity/ens_identity.py` |
 | Vault (markdown + frontmatter) | ✅ | `src/sisoul/vault/` |
 | BIP-39 seed (12-word mnemonic) | ✅ | `src/sisoul/identity/seed.py` |
 | Shamir 3-of-5 backup | ✅ | `src/sisoul/identity/shamir.py` |
@@ -167,6 +188,8 @@ Start here if you're picking up sisoul fresh (whether as a tester or as a new de
 | Doc | What it answers |
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | 4-step source install, wrapper setup, troubleshooting `sisoul: command not found` |
+| [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md) | ETHGlobal demo: `alice.sisoul.eth` discovers `bob.sisoul.eth` |
+| [FEEDBACK.md](FEEDBACK.md) | ETHGlobal / Uniswap API prize feedback (honest status) |
 | [docs/ALPHA-LAUNCH-STATUS-2026-06-06.md](docs/ALPHA-LAUNCH-STATUS-2026-06-06.md) | Q1-Q8 reality audit. What's ✅ implemented vs ⚠️ partial vs ❌ designed-only. Read **first**. |
 | [docs/INCENTIVE-DESIGN.md](docs/INCENTIVE-DESIGN.md) | gift / kudos / micropay model for borrow LLM. How strangers can pay lenders directly without sisoul taking a cut. |
 | [docs/GOVERNANCE.md](docs/GOVERNANCE.md) | Three governance layers (PR / RSI / DAO), §4.10 never-token rationale, full funding model + donation address |

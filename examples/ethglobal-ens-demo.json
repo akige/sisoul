@@ -1,0 +1,16 @@
+{
+  "comment": "Public ETHGlobal demo identities only. Agent mnemonics live outside the repo at ~/.sisoul/ethglobal-demo/{alice,bob}/seed.txt and are not committed.",
+  "registry": "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c",
+  "chain_id": 11155111,
+  "network": "sepolia",
+  "alice.sisoul.eth": {
+    "did": "did:key:z6LSqW33tpZumCoDxmLzpghsRJbYmdhhzoWggch2ULPbfxdJ",
+    "endpoint": "http://127.0.0.1:9876/",
+    "node": "0xf0937cbdc1b579f9745b5bb01b23c624958abed67bb3e0bd2e3f1b80f40a7560"
+  },
+  "bob.sisoul.eth": {
+    "did": "did:key:z6LSfVZADtA5hx1itHBWsdCoefzxnkqE5xUFtBYA3hWuktYs",
+    "endpoint": "http://127.0.0.1:9877/",
+    "node": "0x4115c648c3b8bcd62b2d4ef4d64d600687cd4294cace7d7e4c8805aa90cee03b"
+  }
+}
