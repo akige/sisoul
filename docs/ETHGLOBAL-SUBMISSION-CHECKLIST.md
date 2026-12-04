@@ -1,6 +1,6 @@
 # ETHGlobal Agentic Markets — Continuity submission checklist
 
-Last verified: **2026-12-04 18:23 Asia/Shanghai**  
+Last verified: **2026-12-04 20:35 Asia/Shanghai**  
 Track: **Continuity** (extend open-source sisoul)  
 Org: **Panshi** · Entrant: **Guoshu Huang**  
 Deadline (official): **Sunday 2026-12-06 12:00 pm EST** = **2026-12-07 01:00 Asia/Shanghai**  
@@ -25,7 +25,7 @@ This file is prep material. **It does not submit the Hacker Dashboard.** A human
 | Project title, description, repo link | **Ready to paste** | Full paste text is in [ETHGLOBAL-DASHBOARD-COPY.md](ETHGLOBAL-DASHBOARD-COPY.md). Title: `sisoul — ENS names for an existing P2P agent protocol`. Repo: https://github.com/akige/sisoul (branch `ethglobal-ens-identity` until merged). Site: https://akige.github.io/sisoul/ |
 | Continuity: document pre-existing vs new work | **Ready** | README section `ETHGlobal Agentic Markets (December 2026) — old vs new`. Base tip `github/main` = `8ceff132531653fff9559aa943587fbb8b302e43`. Feature tip: branch `ethglobal-ens-identity` (verify with `git rev-parse github/ethglobal-ens-identity`; Day-4 prep landed at/after `2a8d9f0fedd921fe72ba85c99846d300051a9457`). |
 | Version control with history (not one giant commit) | **Ready** | Multi-commit feature branch history Day-1 → Day-4 on `ethglobal-ens-identity`. |
-| Demo video **2–4 minutes**, ≥720p, not sped up, no mobile phone, no TTS/AI voiceover, no music+text instead of talking | **Local recut Ready / upload GAP** | **Use this cut:** `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-181953.mp4` (symlink `…/sisoul-ethglobal-submission-demo-latest.mp4`). H.264 **1920×1080**, **158.42 s** (~2:38), silent titles + live commands. Opens with what sisoul already is (baseline `8ceff13`), then ENS discovery + Uniswap quote-only. Dry-run and take had **zero** tracebacks / garbled CJK. The earlier `…-131525.mp4` (~2:14) is retained but **retired** (cast import errors and noisy JSON). Optional **human** voiceover only; no AI TTS. Not uploaded. |
+| Demo video **2–4 minutes**, ≥720p, not sped up, no mobile phone, no TTS/AI voiceover, no music+text instead of talking | **Local recut Ready / upload GAP** | **Use this cut:** `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-203228.mp4` (symlink `…/sisoul-ethglobal-submission-demo-latest.mp4`). H.264 **1920×1080**, **163.08 s** (~2:43), silent titles (no AI TTS). Opens with the baseline: no central server, LLM borrow over GossipSub, QR/mDNS/Petname, Double Ratchet (PQXDH alpha), payment channels, never-token; then live ENS discover + Uniswap quote-only. Dry-run and take had zero tracebacks / garbled CJK. Older cuts `…-181953.mp4` and `…-131525.mp4` are retained but **retired**. Human narration script: [ETHGLOBAL-NARRATION-SCRIPT.md](ETHGLOBAL-NARRATION-SCRIPT.md). Not uploaded. |
 | Select up to 3 Partner Prizes on last form step | **GAP — needs human** | Suggested: ENS + Uniswap Foundation Continuity prize. Confirm on dashboard. |
 | AI tool attribution if used | **Partial Ready** | Add a short “AI assistance” note in the dashboard description (Cursor / Grok Bot assisted coding; humans directed scope, registry broadcast, and prize forms). Spec-driven artifacts: none required beyond this repo’s docs. |
 | RSVP / stake / Discord | **Unverified** | Prior chat claims only — **not** verified against the Hacker Dashboard in this session. Do not claim verified. |
@@ -91,7 +91,8 @@ FEEDBACK.md public URL once branch is visible:
 
 | Artifact | Path | Notes |
 |---|---|---|
-| **Recommended** submission video | `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-181953.mp4` | 158.42s (~2:38), 1920×1080, silent titles; uniqueness + live ENS/Uniswap; latest symlink points here |
+| **Recommended** submission video | `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-203228.mp4` | 163.08s (~2:43), 1920×1080, silent titles covering LLM borrow + social + ENS; latest symlink points here |
+| Prior uniqueness cut (superseded) | `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-181953.mp4` | 158.42s; kept on disk; titles lacked LLM-borrow / social detail |
 | Retired cut (do not upload) | `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-131525.mp4` | 133.83s; kept on disk; had on-screen errors |
 | Earlier short ENS-only cut (~30s) | `…/sisoul-ens-discover-alice-bob-20261204-125108.mp4` | Too short for ETHGlobal upload; keep as appendix |
 | Uniswap quote evidence (redacted) | `/Users/as/.sisoul/ethglobal-demo/uniswap/quote-evidence-20261204.json` | No API key inside |
@@ -101,7 +102,7 @@ FEEDBACK.md public URL once branch is visible:
 
 ## F. Human-only remaining actions (ordered)
 
-1. Optional: add **human** voiceover to the 2:38 recut (`…-181953.mp4`). Do not use AI TTS. Do not upload the retired `…-131525.mp4`.
+1. Optional: record a **human** voiceover from [ETHGLOBAL-NARRATION-SCRIPT.md](ETHGLOBAL-NARRATION-SCRIPT.md) over the 2:43 recut (`…-203228.mp4`). Do **not** use AI TTS. Do not upload `…-181953.mp4` or `…-131525.mp4`.
 2. Upload video through the **Hacker Dashboard** (not YouTube unless you choose to host separately).
 3. Fill dashboard fields; select ENS + Uniswap partner prizes (≤3 total).
 4. Submit https://developers.uniswap.org/hackathon-feedback with the public `FEEDBACK.md` URL.

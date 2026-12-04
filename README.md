@@ -194,6 +194,7 @@ Start here if you're picking up sisoul fresh (whether as a tester or as a new de
 | [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md) | ETHGlobal demo: `alice.sisoul.eth` discovers `bob.sisoul.eth` |
 | [docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md](docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md) | Continuity / ENS / Uniswap submission checklist (human must submit dashboard) |
 | [docs/ETHGLOBAL-DASHBOARD-COPY.md](docs/ETHGLOBAL-DASHBOARD-COPY.md) | Paste-ready ETHGlobal dashboard title and descriptions |
+| [docs/ETHGLOBAL-NARRATION-SCRIPT.md](docs/ETHGLOBAL-NARRATION-SCRIPT.md) | Human voiceover script for the demo video (do not use AI TTS) |
 | [FEEDBACK.md](FEEDBACK.md) | ETHGlobal / Uniswap API prize feedback (honest status) |
 | [docs/ALPHA-LAUNCH-STATUS-2026-06-06.md](docs/ALPHA-LAUNCH-STATUS-2026-06-06.md) | Q1-Q8 reality audit. What's ✅ implemented vs ⚠️ partial vs ❌ designed-only. Read **first**. |
 | [docs/INCENTIVE-DESIGN.md](docs/INCENTIVE-DESIGN.md) | gift / kudos / micropay model for borrow LLM. How strangers can pay lenders directly without sisoul taking a cut. |

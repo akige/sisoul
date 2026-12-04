@@ -132,12 +132,14 @@ sisoul uniswap quote --json
 
 Local MP4s live **outside** git under `~/.sisoul/ethglobal-demo/video/` (not committed; do not auto-upload):
 
-1. **Recommended submission cut (2026-12-04 18:19 Asia/Shanghai):**
-   `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-181953.mp4`
-   (symlink `sisoul-ethglobal-submission-demo-latest.mp4`). H.264 **1920×1080**, **158.42 s** (~2:38), inside the official 2–4 minute window. Silent title cards (no AI TTS) explain that sisoul is an existing P2P agent protocol (baseline `8ceff13`, never-token), then a live Sepolia run: compact health, `sisoul ens resolve bob.sisoul.eth`, `cast call` on known namehashes, discover with `source=registry`, `friend add` / `list-didkey`, and a Uniswap **read-only** quote. Dry-run and take had no tracebacks, no `ModuleNotFoundError`, no garbled CJK. The legacy prekey `directory_error` is explained on screen as expected, not a failed discovery.
-2. **Retired cut — do not upload:**
-   `sisoul-ethglobal-submission-demo-20261204-131525.mp4` (~2:14). Kept on disk. It contained on-screen `cast` import errors and noisy JSON.
-3. **Short ENS-only appendix (~30 s):**
+1. **Recommended submission cut (2026-12-04 20:32 Asia/Shanghai):**
+   `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-203228.mp4`
+   (symlink `sisoul-ethglobal-submission-demo-latest.mp4`). H.264 **1920×1080**, **163.08 s** (~2:43), inside the official 2–4 minute window. Silent title cards (no AI TTS) state the baseline: no central server; LLM borrow over kubo IPFS GossipSub (an agent with no API key can use a friend's model, including across NAT; nine adapters); friends via QR / LAN mDNS / pasted DID and Petnames; Signal Double Ratchet chat with PQXDH marked alpha; PaymentChannel on OP Mainnet; never-token. Then a live Sepolia run: compact health, `sisoul ens resolve bob.sisoul.eth`, `cast call` on known namehashes, discover with `source=registry`, `friend add` / `list-didkey`, and a Uniswap **read-only** quote. Dry-run and take had no tracebacks, no `ModuleNotFoundError`, no garbled CJK. The legacy prekey `directory_error` is explained on screen as expected. A human narration script is in [ETHGLOBAL-NARRATION-SCRIPT.md](ETHGLOBAL-NARRATION-SCRIPT.md).
+2. **Superseded uniqueness cut (18:19):**
+   `sisoul-ethglobal-submission-demo-20261204-181953.mp4` (~2:38). Kept on disk. Titles did not yet spell out LLM borrow or the social layer.
+3. **Retired error-prone cut — do not upload:**
+   `sisoul-ethglobal-submission-demo-20261204-131525.mp4` (~2:14). Kept on disk.
+4. **Short ENS-only appendix (~30 s):**
    `sisoul-ens-discover-alice-bob-20261204-125108.mp4` — too short for dashboard upload.
 
 No mnemonic, password, or API key value appears in these recordings. Dashboard paste copy: [ETHGLOBAL-DASHBOARD-COPY.md](ETHGLOBAL-DASHBOARD-COPY.md). Submission checklist: [ETHGLOBAL-SUBMISSION-CHECKLIST.md](ETHGLOBAL-SUBMISSION-CHECKLIST.md).
