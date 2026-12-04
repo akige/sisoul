@@ -124,7 +124,10 @@ def test_resolve_name_requires_deploy_without_hook(monkeypatch):
         ensmod.resolve_name("sisoul.eth")
 
 
-def test_register_dry_run_sends_nothing(seed_file):
+def test_register_dry_run_sends_nothing(seed_file, monkeypatch):
+    # Isolate from a developer shell that already exports SISOUL_ENS_REGISTRY.
+    monkeypatch.delenv(ensmod.REGISTRY_ENV, raising=False)
+    monkeypatch.setattr(ensmod, "SEPOLIA_REGISTRY_ADDRESS", "")
     res = ensmod.register_agent(
         "alice",
         "did:key:zAlice",
@@ -139,6 +142,23 @@ def test_register_dry_run_sends_nothing(seed_file):
     assert res["evm_address"] == ANVIL_ADDR0
     assert res["chain_id"] == 11155111
     assert res["registry_deployed"] is False
+
+
+def test_register_dry_run_reports_deployed_when_env_set(seed_file, monkeypatch):
+    monkeypatch.setenv(ensmod.REGISTRY_ENV, "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c")
+    monkeypatch.setattr(
+        ensmod, "SEPOLIA_REGISTRY_ADDRESS", "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c"
+    )
+    res = ensmod.register_agent(
+        "alice",
+        "did:key:zAlice",
+        "https://alice.example",
+        seed_path=seed_file,
+        dry_run=True,
+    )
+    assert res["method"] == "dry-run"
+    assert res["registry_deployed"] is True
+    assert res["registry"] == "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c"
 
 
 def test_register_on_chain_refused(seed_file):

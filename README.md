@@ -46,9 +46,11 @@ sisoul token and does not change the four existing contracts.
 | Discovery | Prekey directory, mDNS, usernames | `sisoul discover bob.sisoul.eth`, `sisoul friend add bob.sisoul.eth` — ENS is the handle you look up |
 | Display | Petname, otherwise a truncated did:key | If an ENS name exists, CLI / PWA / mobile-pwa show the ENS name first |
 | Chain | `PaymentChannel` on OP Mainnet; EAS / username flows | `SisoulEnsRegistry` on Ethereum Sepolia `11155111` at `0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c` (identity mapping only: no token, no fee) |
+| Uniswap | Not integrated in the base tip | Quote-only Trading API client: `sisoul uniswap quote` (`src/sisoul/onchain/uniswap_trading.py`). `/order` refused. See [FEEDBACK.md](FEEDBACK.md). |
 
 Demo path and public dids: [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md).
 Uniswap API prize notes: [FEEDBACK.md](FEEDBACK.md).
+Submission checklist (Continuity + ENS + Uniswap): [docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md](docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md).
 Deployment record: [contracts/DEPLOYMENTS.md](contracts/DEPLOYMENTS.md).
 
 Work is on branch `ethglobal-ens-identity` until it is merged. `main` remains the prior stable line.

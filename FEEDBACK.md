@@ -103,3 +103,19 @@ No sisoul token, no DAO token, and no change to the four existing contracts
 (`PIPRegistry`, `PaymentChannel`, `SisoulSBT`, `SkillRegistry`) for this
 hackathon. If Uniswap settlement lands, it will sit beside those contracts,
 not replace them.
+
+## Prize submission reminder (human)
+
+Uniswap Foundation qualification also requires submitting the
+[Uniswap Developer Feedback Form](https://developers.uniswap.org/hackathon-feedback)
+with a link to this file. That form is **not** submitted by automation in this
+hackathon run. Public blob URL on the feature branch:
+
+https://github.com/akige/sisoul/blob/ethglobal-ens-identity/FEEDBACK.md
+
+Integration code for reviewers:
+
+- `src/sisoul/onchain/uniswap_trading.py`
+- `src/sisoul/cli_commands/uniswap.py` (`sisoul uniswap quote`; `order` refused)
+- Continuity checklist: `docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md`
+

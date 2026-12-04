@@ -110,7 +110,7 @@ after ENS resolve had already succeeded. `_resolve_url()` now raises
 2. For a live-chain run, set `SISOUL_ENS_REGISTRY` and `ETH_RPC_URL` (or `SISOUL_SEPOLIA_RPC`) and leave `SISOUL_ENS_FIXTURE` unset. To rehearse fully offline, point `SISOUL_ENS_FIXTURE` at `examples/ethglobal-ens-demo.json` (that path is not a substitute for the on-chain proof above).
 3. From Alice: `sisoul discover bob.sisoul.eth` then `sisoul friend add bob.sisoul.eth`, then `sisoul friend list-didkey`.
 4. Confirm the displayed name is `bob.sisoul.eth` and, on a live run, that `source` is `registry`.
-5. Optional later work still open: a short interaction (chat or borrow). Uniswap Trading API read-only quote is done (below). See [FEEDBACK.md](../FEEDBACK.md).
+5. Optional later work still open: a short interaction (chat or borrow). Uniswap Trading API read-only quote is done (below). See [FEEDBACK.md](../FEEDBACK.md). Submission checklist: [ETHGLOBAL-SUBMISSION-CHECKLIST.md](ETHGLOBAL-SUBMISSION-CHECKLIST.md).
 
 ## Uniswap Trading API read-only quote (2026-12-04 13:05 Asia/Shanghai)
 
@@ -128,13 +128,14 @@ export UNISWAP_API_KEY=...   # your key; never commit
 sisoul uniswap quote --json
 ```
 
-## Demo video (2026-12-04 12:51 Asia/Shanghai)
+## Demo video
 
-A short, deliverable recording of the **live** on-chain discovery commands lives **outside** this git repository (the MP4 is not committed):
+Local MP4s live **outside** git under `~/.sisoul/ethglobal-demo/video/` (not committed; do not auto-upload):
 
-- File: `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ens-discover-alice-bob-20261204-125108.mp4`
-- Stable link: `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ens-discover-alice-bob-latest.mp4`
-- Format: H.264, 1920×1080, 12 fps, 29.83 seconds, about 1.16 MiB
-- Coverage: title card; Alice :9876 / Bob :9877 health 200; `SISOUL_ENS_REGISTRY` + RPC with `SISOUL_ENS_FIXTURE` unset; `sisoul ens resolve bob.sisoul.eth`; `sisoul discover bob.sisoul.eth` with `ens.source = "registry"`; `sisoul friend add` / `friend list-didkey` with `resolved_via_ens.source = "registry"`; `GET` of the discovered Bob endpoint (HTTP 200); same-RPC `cast call resolve`; daemons stopped.
-- This is a live PTY recording of the real commands and RPC results, rendered to MP4. The operator's desktop was not captured (other apps were open). No mnemonic, password, or API key appears in the video.
-- The video covers ENS discovery only (recorded before the read-only Uniswap quote). Do not upload this file to YouTube or another host from this document; the local path is the deliverable for now. Uniswap quote status: see the section above.
+1. **Submission-length cut (use for ETHGlobal dashboard upload):**
+   `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ethglobal-submission-demo-20261204-131525.mp4`
+   (symlink `sisoul-ethglobal-submission-demo-latest.mp4`). H.264 **1920×1080**, **133.83 s** (~2:14) — inside the official **2–4 minute** window and ≥720p. Covers live Sepolia ENS resolve / discover / friend add (`source=registry`) **and** a Uniswap Trading API **read-only quote** (no `/order`). Silent terminal capture of real commands; official tips prefer clear **human** narration — do **not** add AI TTS/voiceover.
+2. **Earlier short ENS-only cut (~30 s):**
+   `sisoul-ens-discover-alice-bob-20261204-125108.mp4` — too short for dashboard upload; keep as appendix.
+
+No mnemonic, password, or API key value appears in either recording. Submission checklist: [ETHGLOBAL-SUBMISSION-CHECKLIST.md](ETHGLOBAL-SUBMISSION-CHECKLIST.md).

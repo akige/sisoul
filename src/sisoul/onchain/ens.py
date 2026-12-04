@@ -39,9 +39,12 @@ OPTIMISM_SEPOLIA_CHAIN_ID = 11155420
 # Confirmed 2026-12-04 on Sepolia ENSv2 / https://sepolia.api.bigname.sh/v1/names/sisoul.eth
 SISOUL_ETH_NAMEHASH = "0x00123d0aec15039a115b5d5350b2adfd3ca0aa043b7887387101c8a6c6834412"
 
-# Placeholder until a human broadcasts script/DeployEnsRegistry.s.sol on Sepolia.
-# Override with env SISOUL_ENS_REGISTRY after deploy.
-SEPOLIA_REGISTRY_ADDRESS = os.environ.get("SISOUL_ENS_REGISTRY", "").strip()
+# Deployed on Ethereum Sepolia 2026-12-04 (see contracts/DEPLOYMENTS.md).
+# Override with env SISOUL_ENS_REGISTRY if you point at another deployment.
+_DEFAULT_SEPOLIA_REGISTRY = "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c"
+SEPOLIA_REGISTRY_ADDRESS = (
+    os.environ.get("SISOUL_ENS_REGISTRY", "").strip() or _DEFAULT_SEPOLIA_REGISTRY
+)
 
 REGISTRY_ENV = "SISOUL_ENS_REGISTRY"
 RPC_ENV = "SISOUL_SEPOLIA_RPC"
@@ -357,8 +360,8 @@ def register_agent(
 ) -> dict[str, Any]:
     """Register an agent record. Default is dry-run (no RPC, no wallet, no tx).
 
-    Live broadcast is refused in this round: the Sepolia contract address is
-    still a placeholder, and Day-1 must not send transactions.
+    Live broadcast remains refused from this helper: alice/bob were registered
+    by an explicit human-approved cast send. This function never signs or sends.
     """
     plan = build_register_plan(
         name, did, endpoint, network=network, registry=registry, seed_path=seed_path
@@ -366,8 +369,9 @@ def register_agent(
     if dry_run:
         return plan
     raise EnsRegistryError(
-        "on-chain register refused: SisoulEnsRegistry is not deployed on "
-        "Ethereum Sepolia yet (contracts/DEPLOYMENTS.md). No transaction was sent."
+        "on-chain register refused by policy from this helper "
+        "(use an explicit human-approved cast send; see contracts/DEPLOYMENTS.md). "
+        "No transaction was sent."
     )
 
 
