@@ -51,6 +51,7 @@ sisoul token and does not change the four existing contracts.
 Demo path and public dids: [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md).
 Uniswap API prize notes: [FEEDBACK.md](FEEDBACK.md).
 Submission checklist (Continuity + ENS + Uniswap): [docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md](docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md).
+Dashboard paste copy: [docs/ETHGLOBAL-DASHBOARD-COPY.md](docs/ETHGLOBAL-DASHBOARD-COPY.md).
 Deployment record: [contracts/DEPLOYMENTS.md](contracts/DEPLOYMENTS.md).
 
 Work is on branch `ethglobal-ens-identity` until it is merged. `main` remains the prior stable line.
@@ -191,6 +192,8 @@ Start here if you're picking up sisoul fresh (whether as a tester or as a new de
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | 4-step source install, wrapper setup, troubleshooting `sisoul: command not found` |
 | [docs/ETHGLOBAL-ENS-DEMO.md](docs/ETHGLOBAL-ENS-DEMO.md) | ETHGlobal demo: `alice.sisoul.eth` discovers `bob.sisoul.eth` |
+| [docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md](docs/ETHGLOBAL-SUBMISSION-CHECKLIST.md) | Continuity / ENS / Uniswap submission checklist (human must submit dashboard) |
+| [docs/ETHGLOBAL-DASHBOARD-COPY.md](docs/ETHGLOBAL-DASHBOARD-COPY.md) | Paste-ready ETHGlobal dashboard title and descriptions |
 | [FEEDBACK.md](FEEDBACK.md) | ETHGlobal / Uniswap API prize feedback (honest status) |
 | [docs/ALPHA-LAUNCH-STATUS-2026-06-06.md](docs/ALPHA-LAUNCH-STATUS-2026-06-06.md) | Q1-Q8 reality audit. What's ✅ implemented vs ⚠️ partial vs ❌ designed-only. Read **first**. |
 | [docs/INCENTIVE-DESIGN.md](docs/INCENTIVE-DESIGN.md) | gift / kudos / micropay model for borrow LLM. How strangers can pay lenders directly without sisoul taking a cut. |
