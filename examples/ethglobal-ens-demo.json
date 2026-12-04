@@ -1,16 +1,24 @@
 {
-  "comment": "Public ETHGlobal demo identities only. Agent mnemonics live outside the repo at ~/.sisoul/ethglobal-demo/{alice,bob}/seed.txt and are not committed.",
+  "comment": "Public ETHGlobal demo identities only. Agent mnemonics live outside the repo at ~/.sisoul/ethglobal-demo/{alice,bob}/seed.txt and are not committed. {did, endpoint} records are on SisoulEnsRegistry on Ethereum Sepolia.",
   "registry": "0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c",
   "chain_id": 11155111,
   "network": "sepolia",
+  "on_chain": true,
+  "owner": "0xD1770c9900A70486ff3F49e113fCFB381fae83B7",
   "alice.sisoul.eth": {
     "did": "did:key:z6LSqW33tpZumCoDxmLzpghsRJbYmdhhzoWggch2ULPbfxdJ",
     "endpoint": "http://127.0.0.1:9876/",
-    "node": "0xf0937cbdc1b579f9745b5bb01b23c624958abed67bb3e0bd2e3f1b80f40a7560"
+    "node": "0xf0937cbdc1b579f9745b5bb01b23c624958abed67bb3e0bd2e3f1b80f40a7560",
+    "tx": "0xc24a17b961e371e2d19b42adc30b3f92a929af582773e14d3d03e070ca268439",
+    "block": 12267169,
+    "time": "2026-12-04 11:52:00 +0800 Asia/Shanghai"
   },
   "bob.sisoul.eth": {
     "did": "did:key:z6LSfVZADtA5hx1itHBWsdCoefzxnkqE5xUFtBYA3hWuktYs",
     "endpoint": "http://127.0.0.1:9877/",
-    "node": "0x4115c648c3b8bcd62b2d4ef4d64d600687cd4294cace7d7e4c8805aa90cee03b"
+    "node": "0x4115c648c3b8bcd62b2d4ef4d64d600687cd4294cace7d7e4c8805aa90cee03b",
+    "tx": "0xb746fa20df2af4add73c01414d179b6fcaf4a71e5b2c92a74aef4ae9b5c16f60",
+    "block": 12267173,
+    "time": "2026-12-04 11:52:48 +0800 Asia/Shanghai"
   }
 }
