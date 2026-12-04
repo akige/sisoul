@@ -29,7 +29,16 @@ governance or utility token.
   11155111. The sisoul product can then treat those names as the discovery
   handle, with `did:key` kept as the cryptographic identifier behind the name.
 - Foundry + `cast` against a public Sepolia RPC was enough to verify
-  `namehash`, empty `resolve`, and a no-broadcast `eth_call` of `register`.
+  `namehash`, then to confirm the later `register` writes. On 2026-12-04
+  (Asia/Shanghai) `alice.sisoul.eth` and `bob.sisoul.eth` were written to
+  `SisoulEnsRegistry`; `resolve` / `ownerOf` and `sisoul ens resolve` now
+  return the public did + endpoint (alice tx
+  `0xc24a17b961e371e2d19b42adc30b3f92a929af582773e14d3d03e070ca268439`,
+  bob tx
+  `0xb746fa20df2af4add73c01414d179b6fcaf4a71e5b2c92a74aef4ae9b5c16f60`,
+  both receipts status 1). The same day, `sisoul discover bob.sisoul.eth`
+  from an Alice vault returned `source: "registry"` with those on-chain
+  values (not a local fixture).
 
 ## What was painful
 
@@ -39,9 +48,9 @@ governance or utility token.
 - `forge script` under-estimated `CREATE` gas on current Sepolia (~993484
   estimated vs ~5.29M used). The deploy only landed with an explicit
   `--gas-limit 6000000` on `forge create`. For the later `register` writes we
-  will not trust a local Foundry estimate alone; a live-node `cast estimate`
-  returned 579859 gas per register, and the prepared `cast send` uses
-  `--gas-limit 1000000`.
+  did not trust a local Foundry estimate alone; a live-node `cast estimate`
+  returned 579859 gas per register, `cast send` used `--gas-limit 1000000`,
+  and both successful receipts used 574135 gas.
 - Two earlier `CREATE` attempts ran out of gas and left no code. Those
   addresses must not be reused (listed in `contracts/DEPLOYMENTS.md`).
 

@@ -85,6 +85,27 @@ def test_discover_by_ens_name_json(ens_fixture: Path, quiet_directory, alice_did
     assert payload["ens"]["node"] == ALICE_NODE
 
 
+def test_discover_by_ens_when_prekey_directory_unset(
+    ens_fixture: Path, alice_did: str, monkeypatch: pytest.MonkeyPatch
+):
+    """ENS discover must succeed even if the retired prekey directory env is unset.
+
+    discover_peers used to raise RuntimeError (not PrekeyDirectoryError) when
+    SISOUL_PREKEY_DIRECTORY was missing, which crashed the CLI after a
+    successful ENS resolve.
+    """
+    monkeypatch.delenv("SISOUL_PREKEY_DIRECTORY", raising=False)
+    r = runner.invoke(app, ["discover", "alice.sisoul.eth", "--json"])
+    assert r.exit_code == 0, r.output
+    payload = json.loads(r.output)
+    assert payload["ens"]["match"] is True
+    assert payload["ens"]["did"] == alice_did
+    assert payload["ens"]["source"] == "fixture"
+    assert "ens_error" not in payload or "PREKEY" not in str(payload.get("ens_error", ""))
+    # Directory absence may be reported, but must not hide the ENS hit.
+    assert payload["ens"]["name"] == "alice.sisoul.eth"
+
+
 def test_friend_discover_subcommand_accepts_ens(ens_fixture: Path, quiet_directory, alice_did: str):
     r = runner.invoke(app, ["friend", "discover", "alice.sisoul.eth", "--json"])
     assert r.exit_code == 0, r.output

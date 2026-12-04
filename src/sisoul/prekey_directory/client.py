@@ -36,12 +36,14 @@ def _resolve_url() -> str:
     the v1.0-stable kubo+EAS code path lands.
 
     Raises:
-        RuntimeError: env var unset/empty — the directory layer is opt-in, so
-        we fail fast with an actionable message instead of hitting "" + path.
+        PrekeyDirectoryError: env var unset/empty — the directory layer is
+        opt-in, so we fail fast with an actionable message instead of hitting
+        "" + path. Callers such as ``sisoul discover`` catch this and can
+        still return an ENS result.
     """
     url = os.environ.get("SISOUL_PREKEY_DIRECTORY", "").rstrip("/")
     if not url:
-        raise RuntimeError(
+        raise PrekeyDirectoryError(
             "SISOUL_PREKEY_DIRECTORY not set (directory layer retired 2026-06-06; "
             "self-host and set the env var to opt in)"
         )

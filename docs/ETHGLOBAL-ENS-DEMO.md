@@ -50,12 +50,64 @@ owner `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`.
 
 CLI / PWA / mobile-pwa should then display `bob.sisoul.eth` in preference to the long did:key.
 
-The local two-agent discovery / interaction run, Uniswap API settlement, and demo video are still outstanding and wait until the operator is back at the machine. Do not start those from this documentation pass.
+On 2026-12-04 12:40–12:42 Asia/Shanghai the local two-agent **on-chain** discovery run completed (commands and results below). Uniswap API settlement and the demo video are still outstanding.
 
-## Local two-agent outline (offline rehearsal still works)
+## On-chain discovery run (2026-12-04 12:40–12:42 Asia/Shanghai)
 
-1. Start two daemons (different vaults and ports): Alice on `127.0.0.1:9876`, Bob on `127.0.0.1:9877`.
-2. Live Sepolia records now exist, so `sisoul ens resolve` / `discover` can use `SISOUL_ENS_REGISTRY` and `ETH_RPC_URL` (or `SISOUL_SEPOLIA_RPC`). To rehearse fully offline, point `SISOUL_ENS_FIXTURE` at `examples/ethglobal-ens-demo.json`.
-3. From Alice: `sisoul discover bob.sisoul.eth` then `sisoul friend add bob.sisoul.eth`.
-4. Confirm the displayed name is `bob.sisoul.eth`.
-5. Optional later Day-3 work (not done in this documentation pass): a short interaction (chat or borrow) and Uniswap API settlement. See [FEEDBACK.md](../FEEDBACK.md).
+This run used `SISOUL_ENS_REGISTRY` + `https://rpc.sepolia.ethpandaops.io`. `SISOUL_ENS_FIXTURE` was unset. Do not treat a fixture-only rehearsal as a substitute for this path.
+
+Isolated vaults (not the operator's `~/.sisoul`) lived at
+`~/.sisoul/ethglobal-demo/homes/{alice,bob}/.sisoul`, created from the existing
+demo seed files without putting a mnemonic on the command line. Each daemon was
+started with `HOME` pointed at that isolated home so it would not load the
+operator's personal vault:
+
+```bash
+export SISOUL_ENS_REGISTRY=0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c
+export SISOUL_SEPOLIA_RPC=https://rpc.sepolia.ethpandaops.io
+export ETH_RPC_URL=https://rpc.sepolia.ethpandaops.io
+unset SISOUL_ENS_FIXTURE
+
+# Alice :9876 and Bob :9877, each with its own HOME / SISOUL_VAULT / SISOUL_SEED_FILE
+# Then, from Alice's environment:
+sisoul ens resolve bob.sisoul.eth --rpc https://rpc.sepolia.ethpandaops.io --json
+sisoul discover bob.sisoul.eth --json
+sisoul friend add bob.sisoul.eth --json
+sisoul friend list-didkey --json
+```
+
+Results (abbreviated; all public fields):
+
+- `sisoul ens resolve` returned name `bob.sisoul.eth`, node
+  `0x4115c648c3b8bcd62b2d4ef4d64d600687cd4294cace7d7e4c8805aa90cee03b`,
+  did `did:key:z6LSfVZADtA5hx1itHBWsdCoefzxnkqE5xUFtBYA3hWuktYs`,
+  endpoint `http://127.0.0.1:9877/`, owner `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`,
+  `chain_id` 11155111, `registry` `0xAFe31cc6D4158e690b9D0ad4F0E7416079fD397c`.
+- The same values were returned by a live `cast call resolve(bytes32)` /
+  `ownerOf(bytes32)` against that registry on the same RPC.
+- `sisoul discover bob.sisoul.eth --json` returned `ens.source: "registry"`
+  and the same did / endpoint / node / owner / registry. A leftover
+  `directory_error` about `SISOUL_PREKEY_DIRECTORY` is expected: that HTTP
+  directory layer was retired, and is not the ENS source.
+- `sisoul friend add bob.sisoul.eth` from the Alice vault saved a did:key
+  friend with `method: "ens"`, nickname / display name `bob.sisoul.eth`, and
+  `resolved_via_ens.source: "registry"`. Use `sisoul friend list-didkey` to
+  list this cache (`sisoul friend list` reads the separate EAS attestation
+  store and will say there is no local DID if that store was never written).
+- `GET http://127.0.0.1:9877/sisoul/health` against the discovered endpoint
+  returned HTTP 200 while Bob's daemon was running. Alice's daemon on 9876
+  logged that lend loops bound to Alice's did:key; Bob's bound to Bob's.
+- After the run both daemons were stopped; ports 9876 and 9877 were free.
+
+A CLI crash was found and fixed in this same pass: `sisoul discover` used to
+raise an uncaught `RuntimeError` when `SISOUL_PREKEY_DIRECTORY` was unset,
+after ENS resolve had already succeeded. `_resolve_url()` now raises
+`PrekeyDirectoryError`, which the command already handles.
+
+## Local two-agent outline (repeat or offline rehearsal)
+
+1. Start two daemons (different isolated vaults and ports): Alice on `127.0.0.1:9876`, Bob on `127.0.0.1:9877`. Do not point `SISOUL_VAULT` or `HOME` at the operator's `~/.sisoul`.
+2. For a live-chain run, set `SISOUL_ENS_REGISTRY` and `ETH_RPC_URL` (or `SISOUL_SEPOLIA_RPC`) and leave `SISOUL_ENS_FIXTURE` unset. To rehearse fully offline, point `SISOUL_ENS_FIXTURE` at `examples/ethglobal-ens-demo.json` (that path is not a substitute for the on-chain proof above).
+3. From Alice: `sisoul discover bob.sisoul.eth` then `sisoul friend add bob.sisoul.eth`, then `sisoul friend list-didkey`.
+4. Confirm the displayed name is `bob.sisoul.eth` and, on a live run, that `source` is `registry`.
+5. Optional later Day-3 work (not done in this pass): a short interaction (chat or borrow) and Uniswap API settlement. See [FEEDBACK.md](../FEEDBACK.md).
