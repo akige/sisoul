@@ -50,7 +50,7 @@ owner `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`.
 
 CLI / PWA / mobile-pwa should then display `bob.sisoul.eth` in preference to the long did:key.
 
-On 2026-12-04 12:40–12:42 Asia/Shanghai the local two-agent **on-chain** discovery run completed (commands and results below). Uniswap API settlement and the demo video are still outstanding.
+On 2026-12-04 12:40–12:42 Asia/Shanghai the local two-agent **on-chain** discovery run completed (commands and results below). A deliverable demo video of that live run was recorded at 12:51 Asia/Shanghai (path below). Uniswap Trading API settlement was not recorded: no real API key was present (see [FEEDBACK.md](../FEEDBACK.md)).
 
 ## On-chain discovery run (2026-12-04 12:40–12:42 Asia/Shanghai)
 
@@ -110,4 +110,15 @@ after ENS resolve had already succeeded. `_resolve_url()` now raises
 2. For a live-chain run, set `SISOUL_ENS_REGISTRY` and `ETH_RPC_URL` (or `SISOUL_SEPOLIA_RPC`) and leave `SISOUL_ENS_FIXTURE` unset. To rehearse fully offline, point `SISOUL_ENS_FIXTURE` at `examples/ethglobal-ens-demo.json` (that path is not a substitute for the on-chain proof above).
 3. From Alice: `sisoul discover bob.sisoul.eth` then `sisoul friend add bob.sisoul.eth`, then `sisoul friend list-didkey`.
 4. Confirm the displayed name is `bob.sisoul.eth` and, on a live run, that `source` is `registry`.
-5. Optional later Day-3 work (not done in this pass): a short interaction (chat or borrow) and Uniswap API settlement. See [FEEDBACK.md](../FEEDBACK.md).
+5. Optional later work (not done in this pass): a short interaction (chat or borrow), and a Uniswap Trading API quote once `UNISWAP_API_KEY` is provided. See [FEEDBACK.md](../FEEDBACK.md).
+
+## Demo video (2026-12-04 12:51 Asia/Shanghai)
+
+A short, deliverable recording of the **live** on-chain discovery commands lives **outside** this git repository (the MP4 is not committed):
+
+- File: `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ens-discover-alice-bob-20261204-125108.mp4`
+- Stable link: `/Users/as/.sisoul/ethglobal-demo/video/sisoul-ens-discover-alice-bob-latest.mp4`
+- Format: H.264, 1920×1080, 12 fps, 29.83 seconds, about 1.16 MiB
+- Coverage: title card; Alice :9876 / Bob :9877 health 200; `SISOUL_ENS_REGISTRY` + RPC with `SISOUL_ENS_FIXTURE` unset; `sisoul ens resolve bob.sisoul.eth`; `sisoul discover bob.sisoul.eth` with `ens.source = "registry"`; `sisoul friend add` / `friend list-didkey` with `resolved_via_ens.source = "registry"`; `GET` of the discovered Bob endpoint (HTTP 200); same-RPC `cast call resolve`; daemons stopped.
+- This is a live PTY recording of the real commands and RPC results, rendered to MP4. The operator's desktop was not captured (other apps were open). No mnemonic, password, or API key appears in the video.
+- Uniswap settlement is not in the video, because no `UNISWAP_API_KEY` was available. Do not upload this file to YouTube or another host from this document; the local path is the deliverable for now.

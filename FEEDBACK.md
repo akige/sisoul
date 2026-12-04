@@ -12,15 +12,40 @@ This hackathon's new work is an ENS agent identity and discovery layer on
 That registry stores only `{did, endpoint}`; it does not issue a token and does
 not charge a fee (whitepaper §4.10 never-token).
 
-As of 2026-12-04, **we have not yet run a Uniswap Trading API settlement with a
-real API key** for this submission. Day-3 still includes that item. This file
-is filed now so the prize requirement is met with an honest status, not a
-back-dated success claim.
+As of 2026-12-04 12:52 Asia/Shanghai, **we have not run a Uniswap Trading API
+quote or settlement with a real API key**. This is not a skipped check: the
+Day-3 pass looked for a key and stopped when none was present.
 
-Intended later use, if a demo transfer is needed: settle a small test-net or
-API-quoted swap as the payment leg *around* an already-discovered ENS agent
-pair (`alice.sisoul.eth` finds `bob.sisoul.eth`), without adding a sisoul
-governance or utility token.
+What was checked (presence only; no key values were printed or committed):
+
+- sisoul has no Uniswap Trading API client or documented `UNISWAP_*` env yet.
+- The current Mac shell and the operator's `~/.zshrc` / `~/.zprofile` /
+  `~/.zshenv` / `~/.profile` have no `UNISWAP_*` / `TRADING_API_*` variables.
+- The asas credentials index
+  (`Infra-OPS/02-账号密码与API密钥/00-索引.md`, section 5) lists Binance,
+  Etherscan, Tron/Trongrid, Tenderly, and finnhub. There is no Uniswap
+  Trading API document, and no Uniswap-named file in that directory.
+- Those other chain/data keys were not used as a stand-in.
+
+What a later quote-only run needs (still not executed):
+
+- A Uniswap Trading API key from https://developers.uniswap.org/dashboard
+  (dashboard signup may need the operator's email; this pass did not open an
+  account).
+- Store it in the environment as `UNISWAP_API_KEY` (sent as the `x-api-key`
+  header). Do not put the value in the repository.
+- Read-only first call: `POST https://trade-api.gateway.uniswap.org/v1/quote`
+  (see https://developers.uniswap.org/docs/trading/swapping-api/start-building/integration-guide).
+  Optional `X-Agent-Info` attribution may be added for agent traffic.
+- `/order` or any path that would sign or broadcast a swap is **not** in
+  scope until a human confirms it. The documented `/quote` examples use
+  mainnet (`tokenInChainId` 1). This project will not spend mainnet funds
+  for a demo without that explicit confirmation.
+
+Intended later use, once a key is provided: an API-quoted swap as the payment
+leg *around* an already-discovered ENS agent pair (`alice.sisoul.eth` finds
+`bob.sisoul.eth`), sitting beside the existing `PaymentChannel`, without
+adding a sisoul governance or utility token.
 
 ## What went well (platform / docs we actually used)
 
