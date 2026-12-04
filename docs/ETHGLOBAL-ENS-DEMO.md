@@ -50,7 +50,7 @@ owner `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`.
 
 CLI / PWA / mobile-pwa should then display `bob.sisoul.eth` in preference to the long did:key.
 
-On 2026-12-04 12:40–12:42 Asia/Shanghai the local two-agent **on-chain** discovery run completed (commands and results below). A deliverable demo video of that live run was recorded at 12:51 Asia/Shanghai (path below). Uniswap Trading API settlement was not recorded: no real API key was present (see [FEEDBACK.md](../FEEDBACK.md)).
+On 2026-12-04 12:40–12:42 Asia/Shanghai the local two-agent **on-chain** discovery run completed (commands and results below). A deliverable demo video of that live run was recorded at 12:51 Asia/Shanghai (path below). A Uniswap Trading API **read-only quote** was completed later the same day (see below and [FEEDBACK.md](../FEEDBACK.md)); no `/order` and no spend.
 
 ## On-chain discovery run (2026-12-04 12:40–12:42 Asia/Shanghai)
 
@@ -110,7 +110,23 @@ after ENS resolve had already succeeded. `_resolve_url()` now raises
 2. For a live-chain run, set `SISOUL_ENS_REGISTRY` and `ETH_RPC_URL` (or `SISOUL_SEPOLIA_RPC`) and leave `SISOUL_ENS_FIXTURE` unset. To rehearse fully offline, point `SISOUL_ENS_FIXTURE` at `examples/ethglobal-ens-demo.json` (that path is not a substitute for the on-chain proof above).
 3. From Alice: `sisoul discover bob.sisoul.eth` then `sisoul friend add bob.sisoul.eth`, then `sisoul friend list-didkey`.
 4. Confirm the displayed name is `bob.sisoul.eth` and, on a live run, that `source` is `registry`.
-5. Optional later work (not done in this pass): a short interaction (chat or borrow), and a Uniswap Trading API quote once `UNISWAP_API_KEY` is provided. See [FEEDBACK.md](../FEEDBACK.md).
+5. Optional later work still open: a short interaction (chat or borrow). Uniswap Trading API read-only quote is done (below). See [FEEDBACK.md](../FEEDBACK.md).
+
+## Uniswap Trading API read-only quote (2026-12-04 13:05 Asia/Shanghai)
+
+Completed against the live Trading API. **Quote only** — no `/order`, no signature, no broadcast, no mainnet spend.
+
+- Env: `UNISWAP_API_KEY` (value not in this repository)
+- Client: `src/sisoul/onchain/uniswap_trading.py` + CLI `sisoul uniswap quote`
+- Request: `POST https://trade-api.gateway.uniswap.org/v1/quote` with header `x-api-key`
+- Pair: mainnet WETH (`0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`) → USDC (`0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`), `amount` `10000000000000000` (0.01 WETH), `swapper` `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`
+- Result: HTTP 200, `routing=CLASSIC`, output ≈ 15.72 USDC base units (first call `15723053`; quotes vary)
+- Refuse spend: `sisoul uniswap order` exits with a hard refusal
+
+```bash
+export UNISWAP_API_KEY=...   # your key; never commit
+sisoul uniswap quote --json
+```
 
 ## Demo video (2026-12-04 12:51 Asia/Shanghai)
 
@@ -121,4 +137,4 @@ A short, deliverable recording of the **live** on-chain discovery commands lives
 - Format: H.264, 1920×1080, 12 fps, 29.83 seconds, about 1.16 MiB
 - Coverage: title card; Alice :9876 / Bob :9877 health 200; `SISOUL_ENS_REGISTRY` + RPC with `SISOUL_ENS_FIXTURE` unset; `sisoul ens resolve bob.sisoul.eth`; `sisoul discover bob.sisoul.eth` with `ens.source = "registry"`; `sisoul friend add` / `friend list-didkey` with `resolved_via_ens.source = "registry"`; `GET` of the discovered Bob endpoint (HTTP 200); same-RPC `cast call resolve`; daemons stopped.
 - This is a live PTY recording of the real commands and RPC results, rendered to MP4. The operator's desktop was not captured (other apps were open). No mnemonic, password, or API key appears in the video.
-- Uniswap settlement is not in the video, because no `UNISWAP_API_KEY` was available. Do not upload this file to YouTube or another host from this document; the local path is the deliverable for now.
+- The video covers ENS discovery only (recorded before the read-only Uniswap quote). Do not upload this file to YouTube or another host from this document; the local path is the deliverable for now. Uniswap quote status: see the section above.

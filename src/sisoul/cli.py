@@ -149,6 +149,11 @@ from sisoul.cli_commands.ens import ens_app  # noqa: E402
 
 app.add_typer(ens_app, name="ens")
 
+# ── uniswap (ETHGlobal: Trading API quote-only) ─────────────────────────────
+from sisoul.cli_commands.uniswap import uniswap_app  # noqa: E402
+
+app.add_typer(uniswap_app, name="uniswap")
+
 # expose `sisoul discover` as a top-level alias of `sisoul friend discover`
 from sisoul.cli_commands.discover import cmd_discover as _cmd_discover  # noqa: E402
 

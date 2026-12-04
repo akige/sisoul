@@ -12,40 +12,47 @@ This hackathon's new work is an ENS agent identity and discovery layer on
 That registry stores only `{did, endpoint}`; it does not issue a token and does
 not charge a fee (whitepaper §4.10 never-token).
 
-As of 2026-12-04 12:52 Asia/Shanghai, **we have not run a Uniswap Trading API
-quote or settlement with a real API key**. This is not a skipped check: the
-Day-3 pass looked for a key and stopped when none was present.
+As of 2026-12-04 13:05 Asia/Shanghai, **we completed a real Uniswap Trading API
+read-only quote** with a live API key. No `/order`, no wallet signature, and no
+broadcast were performed.
 
-What was checked (presence only; no key values were printed or committed):
+What we called:
 
-- sisoul has no Uniswap Trading API client or documented `UNISWAP_*` env yet.
-- The current Mac shell and the operator's `~/.zshrc` / `~/.zprofile` /
-  `~/.zshenv` / `~/.profile` have no `UNISWAP_*` / `TRADING_API_*` variables.
-- The asas credentials index
-  (`Infra-OPS/02-账号密码与API密钥/00-索引.md`, section 5) lists Binance,
-  Etherscan, Tron/Trongrid, Tenderly, and finnhub. There is no Uniswap
-  Trading API document, and no Uniswap-named file in that directory.
-- Those other chain/data keys were not used as a stand-in.
+- `POST https://trade-api.gateway.uniswap.org/v1/quote`
+- Auth: request header `x-api-key` from process env `UNISWAP_API_KEY` (value never
+  committed; loaded from a local chmod-600 file outside the repository for this
+  demo session).
+- Optional `X-Agent-Info` attribution was sent
+  (`decision_origin=human_mediated`, `integration_name=sisoul-ethglobal-ens`).
+- Body (public): mainnet `tokenInChainId` / `tokenOutChainId` = 1,
+  `tokenIn` = WETH `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`,
+  `tokenOut` = USDC `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48`,
+  `type` = `EXACT_INPUT`, `amount` = `10000000000000000` (0.01 WETH),
+  `swapper` = `0xD1770c9900A70486ff3F49e113fCFB381fae83B7`,
+  `slippageTolerance` = 0.5.
 
-What a later quote-only run needs (still not executed):
+Result (public fields only): HTTP **200**, `routing` = `CLASSIC`,
+`output.amount` ≈ `15723053` USDC base units (~15.72 USDC) on the first call
+(quote amounts move with the market; a second CLI call returned `15720430`).
+`requestId` example: `c3b0ada63b2a8f7161c3f2277f0c1d1f`. Gas estimate fields
+were present (`gasFeeUSD` ~0.03). This is a quote only.
 
-- A Uniswap Trading API key from https://developers.uniswap.org/dashboard
-  (dashboard signup may need the operator's email; this pass did not open an
-  account).
-- Store it in the environment as `UNISWAP_API_KEY` (sent as the `x-api-key`
-  header). Do not put the value in the repository.
-- Read-only first call: `POST https://trade-api.gateway.uniswap.org/v1/quote`
-  (see https://developers.uniswap.org/docs/trading/swapping-api/start-building/integration-guide).
-  Optional `X-Agent-Info` attribution may be added for agent traffic.
-- `/order` or any path that would sign or broadcast a swap is **not** in
-  scope until a human confirms it. The documented `/quote` examples use
-  mainnet (`tokenInChainId` 1). This project will not spend mainnet funds
-  for a demo without that explicit confirmation.
+Reproduce without putting a key in the shell history of a chat transcript:
 
-Intended later use, once a key is provided: an API-quoted swap as the payment
-leg *around* an already-discovered ENS agent pair (`alice.sisoul.eth` finds
-`bob.sisoul.eth`), sitting beside the existing `PaymentChannel`, without
-adding a sisoul governance or utility token.
+```bash
+export UNISWAP_API_KEY=...   # set in your own shell; do not commit
+sisoul uniswap quote --json
+# or: sisoul uniswap quote --token-in 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 \
+#        --token-out 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 \
+#        --amount 10000000000000000 \
+#        --swapper 0xD1770c9900A70486ff3F49e113fCFB381fae83B7
+```
+
+`sisoul uniswap order` hard-refuses. A later payment leg around
+`alice.sisoul.eth` → `bob.sisoul.eth` may use another quote, but any `/order`
+or mainnet spend still needs an explicit human confirmation.
+
+
 
 ## What went well (platform / docs we actually used)
 
@@ -79,7 +86,7 @@ adding a sisoul governance or utility token.
 - Two earlier `CREATE` attempts ran out of gas and left no code. Those
   addresses must not be reused (listed in `contracts/DEPLOYMENTS.md`).
 
-## Uniswap API — questions and requests (for when we integrate)
+## Uniswap API — questions and requests (after the read-only quote)
 
 - A first-class, copy-paste "Sepolia or test settlement" path with a clearly
   documented API key scope (quote vs send) would reduce the chance of pointing
